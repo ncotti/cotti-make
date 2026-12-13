@@ -20,6 +20,7 @@ BUILD_DIR ?= build
 EXE ?= exe
 
 SIM ?= qemu-system-arm
+TERMINAL := gnome-terminal
 
 define _SIMFLAGS_QEMU
 -M realview-pb-a8 \
