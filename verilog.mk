@@ -101,6 +101,10 @@ vrun: vcompile $(V_FAILED_TB_FILE) $(V_WAVEFORMS)
 		exit 1; \
 	fi
 
+.PHONY: vrunf ## Forcefully re-runs the cocotb testbenches.
+vrunf:
+	@$(MAKE) -B --no-print-directory $(V_WAVEFORMS)
+
 .PHONY: vcompile ## Lints and compiles the RTL design.
 vcompile: $(V_LINT_FILES)
 	@true
