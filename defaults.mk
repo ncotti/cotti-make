@@ -152,6 +152,10 @@ V_TEST_DIRS ?=
 # "top" or "top_tb".
 V_TB_TOP ?=
 
+# Random seed used when running SystemVerilog testbenches.
+# If none is provided, then a new seed will be used each time.
+RANDOM_SEED ?=
+
 #------------------------------------------------------------------------------
 # Python variables
 #------------------------------------------------------------------------------
