@@ -83,13 +83,13 @@ teardown_file() {
 }
 
 @test "Disassembly generation" {
-    run make -C "${PROJECT_DIR}" dasm
+    run make -C "${PROJECT_DIR}" dis
     assert_success
-    assert_output --partial "[DASM]"
+    assert_output --partial "[DIS]"
     assert_output --partial "build/info/src/helper.d"
     assert_output --partial "build/info/c_project_exe.d"
 
-    run make -C "${PROJECT_DIR}" --no-print-directory dasm
+    run make -C "${PROJECT_DIR}" --no-print-directory dis
     assert_success
     refute_output
 }

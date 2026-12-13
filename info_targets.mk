@@ -16,7 +16,7 @@ OBJ_HEADERS := $(patsubst %.elf, %.header, $(OBJ_HEADERS))
 OBJ_HEADERS := $(patsubst $(BUILD_DIR)%, $(INFO_DIR)%, $(OBJ_HEADERS))
 
 # Disassembly files
-DASM_FILES := $(patsubst %.header, %.d, $(OBJ_HEADERS))
+DIS_FILES := $(patsubst %.header, %.dis, $(OBJ_HEADERS))
 
 # Directories of all info artifacts
 INFO_SRC_DIRS := $(addprefix $(INFO_DIR)/, $(SRC_DIRS))
@@ -38,8 +38,8 @@ endif
 headers: $(OBJ_HEADERS)
 	@true
 
-.PHONY: dasm ## Generate disassemble for all object files and elf file.
-dasm: $(DASM_FILES)
+.PHONY: dis ## Generate disassemble for all object files and elf file.
+dis: $(DIS_FILES)
 	@true
 
 #------------------------------------------------------------------------------
@@ -55,14 +55,13 @@ $(INFO_DIR)/%.header: $(BUILD_DIR)/%.elf | $(INFO_SRC_DIRS)
 	@printf "$(MSG_HEADER_FILE)"
 	$(Q)$(T_OBJDUMP) -x $< > $@
 
-# Print object files' disassembly
-$(INFO_DIR)/%.d: $(BUILD_DIR)/%.o | $(INFO_SRC_DIRS)
-	@printf "$(MSG_DASM_FILE)"
+$(INFO_DIR)/%.dis: $(BUILD_DIR)/%.o | $(INFO_SRC_DIRS)
+	@printf "$(MSG_DIS_FILE)"
 	$(Q)$(T_OBJDUMP) -d $< > $@
 
 # Print elf file disassembly
-$(INFO_DIR)/%.d: $(BUILD_DIR)/%.elf | $(INFO_SRC_DIRS)
-	@printf "$(MSG_DASM_FILE)"
+$(INFO_DIR)/%.dis: $(BUILD_DIR)/%.elf | $(INFO_SRC_DIRS)
+	@printf "$(MSG_DIS_FILE)"
 	$(Q)$(T_OBJDUMP) -d $< > $@
 
 # Create folders
