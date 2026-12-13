@@ -44,6 +44,11 @@ V_WAVEFORMS := $(addprefix $(V_BUILD_DIR)/waves/,$(V_WAVEFORMS))
 # FILE_BEING_READ
 V_SURFER_PID_FILE := $(V_BUILD_DIR)/waves/surfer_pid.txt
 
+# Create an extra copy of the PID file in the /tmp folder. If the user
+# executes `make clean`, we want to keep track of the fact that surfer is
+# still open.
+V_SURFER_TMP_PID_FILE := /tmp/${V_SURFER_PID_FILE}
+
 # Lint files
 # This files are created as a "proof of work", showing that the given module
 # was compiled.
@@ -110,19 +115,27 @@ vdebug: vcompile $(V_WAVEFORMS)
 			read -r surfer_pid; \
 			read -r surfer_wave; \
 		} < "$(V_SURFER_PID_FILE)"; \
-		ps --pid "$${surfer_pid}" &>/dev/null; \
-		if [ $$? == 0 ]; then \
-			if [ "$(V_WAVEFORMS)" != "$${surfer_wave}" ]; then \
-				kill "$${surfer_pid}" &>/dev/null || true; \
-			else \
-				surfer_new=""; \
-				printf "$(MAGENTA)Surfer already open.\nReload waveform from GUI to see changes.$(NC)\n"; \
-			fi; \
+	fi; \
+	if [ -z "$${surfer_pid}" ]; then \
+		{ \
+			read -r surfer_pid; \
+			read -r surfer_wave; \
+		} < "$(V_SURFER_TMP_PID_FILE)"; \
+	fi; \
+	ps --pid "$${surfer_pid}" &>/dev/null; \
+	if [ $$? == 0 ]; then \
+		if [ "$(V_WAVEFORMS)" != "$${surfer_wave}" ]; then \
+			kill "$${surfer_pid}" &>/dev/null || true; \
+		else \
+			surfer_new=""; \
+			printf "$(MAGENTA)Surfer already open.\nReload waveform from GUI to see changes.$(NC)\n"; \
 		fi; \
 	fi; \
 	if [ -n "$${surfer_new}" ]; then \
 		$(if $(Q),RUST_LOG=warn,) surfer "$(lastword $(^))" & echo $$! > $(V_SURFER_PID_FILE); \
 		echo $(V_WAVEFORMS) >> $(V_SURFER_PID_FILE); \
+		mkdir -p $$(dirname $(V_SURFER_TMP_PID_FILE)); \
+		cp $(V_SURFER_PID_FILE) $(V_SURFER_TMP_PID_FILE); \
 	fi
 
 .PHONY: vfmt ## Format SystemVerilog files
@@ -134,10 +147,6 @@ vfmt: pfmt
 
 .PHONY: vclean ## Same as clean
 vclean: clean
-	@if [ -d "$(BUILD_DIR)" ]; then \
-		rm -Rf $(BUILD_DIR) && \
-		printf "$(MSG_CLEAN_OK)"; \
-	fi
 
 #------------------------------------------------------------------------------
 # Auxiliary targets
