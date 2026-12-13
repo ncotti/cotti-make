@@ -46,7 +46,10 @@ sim: $(ELF) kill_sim
 .PHONY: kill_sim ## Kills a running simulator instance
 kill_sim:
 	@if [ -f "$(SIM_PID_FILE)" ]; then \
-		kill "$$(cat $(SIM_PID_FILE))" &>/dev/null; \
+		ps --pid "$$(cat $(SIM_PID_FILE))" | grep -q $(SIM); \
+		if [ $$? == 0 ]; then \
+			kill "$$(cat $(SIM_PID_FILE))"; \
+		fi; \
 		rm -f $(SIM_PID_FILE); \
 	fi
 

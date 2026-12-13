@@ -126,7 +126,7 @@ vdebug: vcompile $(V_WAVEFORMS)
 			read -r surfer_wave; \
 		} < "$(V_SURFER_TMP_PID_FILE)"; \
 	fi; \
-	ps --pid "$${surfer_pid}" &>/dev/null; \
+	ps --pid "$${surfer_pid}" | grep -q $(T_WAVEFORM); \
 	if [ $$? == 0 ]; then \
 		if [ "$(V_WAVEFORMS)" != "$${surfer_wave}" ]; then \
 			kill "$${surfer_pid}" &>/dev/null || true; \
@@ -136,7 +136,7 @@ vdebug: vcompile $(V_WAVEFORMS)
 		fi; \
 	fi; \
 	if [ -n "$${surfer_new}" ]; then \
-		$(if $(Q),RUST_LOG=warn,) surfer "$(lastword $(^))" & echo $$! > $(V_SURFER_PID_FILE); \
+		$(if $(Q),RUST_LOG=warn,) $(T_WAVEFORM) "$(lastword $(^))" & echo $$! > $(V_SURFER_PID_FILE); \
 		echo $(V_WAVEFORMS) >> $(V_SURFER_PID_FILE); \
 		mkdir -p $$(dirname $(V_SURFER_TMP_PID_FILE)); \
 		cp $(V_SURFER_PID_FILE) $(V_SURFER_TMP_PID_FILE); \
