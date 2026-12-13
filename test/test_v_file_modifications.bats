@@ -41,13 +41,17 @@ include ${COTTI_MAKE_DIR}/cottimake.mk
 EOF
 
     cat > "${src_file1}" <<EOF
-module top;
+module top(input logic clk, output logic clkN);
+timeunit 1ns; timeprecision 1ns;
+assign clkN = ~clk;
 endmodule: top
 
 EOF
 
     cat > "${src_file2}" <<EOF
-module help;
+module help(input logic clk, output logic clkN);
+timeunit 1ns; timeprecision 1ns;
+assign clkN = ~clk;
 endmodule: help
 
 EOF
@@ -56,6 +60,7 @@ EOF
 \`ifndef TOP_INC_H_
 \`define TOP_INC_H_
 package top_inc;
+timeunit 1ns; timeprecision 1ns;
 endpackage: top_inc
 \`endif // TOP_INC_H_
 
@@ -65,7 +70,7 @@ EOF
 import cocotb
 
 @cocotb.test
-async def test_hello(dut)
+async def test_hello(dut):
     cocotb.log.info("Hi from tb_file1")
 
 EOF
@@ -74,7 +79,7 @@ EOF
 import cocotb
 
 @cocotb.test
-async def test_hello(dut)
+async def test_hello(dut):
     cocotb.log.info("Hi from tb_file2")
 
 EOF
@@ -155,6 +160,10 @@ teardown_file() {
 }
 
 @test "Modifying the project's sources or includes should trigger a re-run" {
+    ls "${MAKE_DIR}"
+    cp -R "${MAKE_DIR}" tmp
+    cat "${src_file1}"
+    cat "${tb_file1}"
     run make -C "${MAKE_DIR}" --no-print-directory vrun
     assert_success
     assert_output --partial "${src_file1}"

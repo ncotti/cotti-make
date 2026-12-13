@@ -236,8 +236,8 @@ define MSG_HEADER_FILE
 $(MAGENTA)[HEAD]   $(NC) $@\n
 endef
 
-define MSG_DASM_FILE
-$(MAGENTA)[DASM]   $(NC) $@\n
+define MSG_DIS_FILE
+$(MAGENTA)[DIS]    $(NC) $@\n
 endef
 
 define MSG_COMPILE_C_TEST_FILE
