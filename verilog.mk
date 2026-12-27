@@ -163,21 +163,27 @@ $(V_BUILD_DIR):
 $(V_FAILED_TB_FILE):
 	@rm -rf "$(V_FAILED_TB_FILE)"
 
-$(V_BUILD_DIR)/linter/%_lint_ok.txt: %.sv $(V_SRCS) $(V_HEADERS) $(MISC_DEPS) | $(V_BUILD_DIR)
-	@mkdir -p $(dir $@)
-	@printf "$(MSG_COMPILE_V_FILE)  $<\n"
+# Lint rule that supports either ".sv" or ".v"
+define LINT_RULE
+$(V_BUILD_DIR)/linter/%_lint_ok.txt: %.$(1) $(V_SRCS) $(V_HEADERS) $(MISC_DEPS) | $(V_BUILD_DIR)
+	@mkdir -p $$(dir $$@)
+	@printf "$(MSG_COMPILE_V_FILE)  $$<\n"
 	$(Q)$(T_V_LINT) \
 		--check_syntax --lint_fatal --parse_fatal \
 		--rules typedef-structs-unions=allow_anonymous_nested:true \
 		$(V_SRCS) $(V_HEADERS)
-	$(Q)top=$$(basename "$<" .sv); \
-	top=$$(basename "$${top}" .v); \
+	$(Q)top=$$$$(basename "$$<" .sv); \
+	top=$$$$(basename "$$$${top}" .v); \
 	$(T_V_COMPILER) $(V_FLAGS) $(V_INC_FLAGS) \
-		-Mdir "$$(dirname $@)" \
-		--top "$${top}" \
+		-Mdir "$$$$(dirname $$@)" \
+		--top "$$$${top}" \
 		--lint-only $(V_SRCS)
 
-	$(Q)touch "$@"
+	$(Q)touch "$$@"
+endef
+
+$(eval $(call LINT_RULE,sv))
+$(eval $(call LINT_RULE,v))
 
 # The simulation might fail, but execution won't be stopped.
 $(V_BUILD_DIR)/waves/%_dump.fst: %.py $(V_SRCS) $(V_HEADERS) $(MISC_DEPS) | $(V_BUILD_DIR)
