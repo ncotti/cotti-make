@@ -30,6 +30,14 @@ override TEST_FRAMEWORK_SRC_DIRS := $(foreach dir,$(TEST_FRAMEWORK_SRC_DIRS),\
 
 override V_SRC_DIRS := $(foreach dir,$(V_SRC_DIRS),\
     $(if $(findstring ..,$(dir)),$(realpath $(dir)),$(dir)))
+override V_SRC_DIRS_EXTERNAL := $(foreach dir,$(V_SRC_DIRS_EXTERNAL),\
+    $(if $(findstring ..,$(dir)),$(realpath $(dir)),$(dir)))
+
+override V_SRC_FILES := $(foreach f,$(V_SRC_FILES),\
+    $(if $(findstring ..,$(f)),$(realpath $(f)),$(f)))
+override V_SRC_FILES_EXTERNAL := $(foreach f,$(V_SRC_FILES_EXTERNAL),\
+    $(if $(findstring ..,$(f)),$(realpath $(f)),$(f)))
+
 override V_INC_DIRS := $(foreach dir,$(V_INC_DIRS),\
     $(if $(findstring ..,$(dir)),$(realpath $(dir)),$(dir)))
 override V_TEST_DIRS := $(foreach dir,$(V_TEST_DIRS),\
@@ -41,9 +49,16 @@ override INC_DIRS := $(sort $(INC_DIRS))
 override TEST_SRC_DIRS := $(sort $(TEST_SRC_DIRS))
 override TEST_INC_DIRS := $(sort $(TEST_INC_DIRS))
 override TEST_FRAMEWORK_SRC_DIRS := $(sort $(TEST_FRAMEWORK_SRC_DIRS))
+
 override V_SRC_DIRS := $(sort $(V_SRC_DIRS))
+override V_SRC_DIRS_EXTERNAL := $(sort $(V_SRC_DIRS_EXTERNAL))
+
+override V_SRC_FILES := $(sort $(V_SRC_FILES))
+override V_SRC_FILES_EXTERNAL := $(sort $(V_SRC_FILES_EXTERNAL))
+
 override V_INC_DIRS := $(sort $(V_INC_DIRS))
 override V_TEST_DIRS := $(sort $(V_TEST_DIRS))
+
 
 #------------------------------------------------------------------------------
 # C compilation, simulation or debugging targets
@@ -107,17 +122,29 @@ ifneq ($(filter $(GOALS_VERILOG) $(GOALS_VERILOG_FMT) $(GOALS_WAVEFORM),$(GOALS)
 
 # V_SRC_DIRS must be defined
 ifndef V_SRC_DIRS
+ifndef V_SRC_DIRS_EXTERNAL
+ifndef V_SRC_FILES
+ifndef V_SRC_FILES_EXTERNAL
 $(error $(MSG_NO_V_SRC_DIRS))
+endif
+endif
+endif
 endif
 
 # All source directories must exist and be directories
-NOT_DIRS := $(foreach dir, $(V_SRC_DIRS), $(shell [ ! -d $(dir) ] && echo "$(dir)"))
+NOT_DIRS := $(foreach dir, $(V_SRC_DIRS) $(V_SRC_DIRS_EXTERNAL), $(shell [ ! -d $(dir) ] && echo "$(dir)"))
 ifneq ($(strip $(NOT_DIRS)),)
 $(error $(MSG_WRONG_V_SRC_DIRS) $(NOT_DIRS))
 endif
 
+# All source files must exist and be SystemVerilog files
+NOT_SRCS := $(foreach f,$(V_SRC_FILES) $(V_SRC_FILES_EXTERNAL),$(if $(and $(wildcard $(f)),$(filter .sv .v,$(suffix $(f)))),,$(f)))
+ifneq ($(strip $(NOT_SRCS)),)
+$(error $(MSG_WRONG_V_SRC_FILES) $(NOT_SRCS))
+endif
+
 # Source directories must not be empty
-EMPTY_DIRS := $(foreach dir,$(V_SRC_DIRS), \
+EMPTY_DIRS := $(foreach dir,$(V_SRC_DIRS) $(V_SRC_DIRS_EXTERNAL), \
   $(shell find "$(dir)" -maxdepth 1 \
     \( -name "*.v" -o -name "*.sv" \) \
     -print -quit | grep -q . || echo "$(dir)"))

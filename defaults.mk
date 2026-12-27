@@ -132,8 +132,24 @@ TEST_FRAMEWORK_SRC_DIRS ?=
 V_FLAGS ?=
 
 # White-space separated list of paths where verilog source files are.
-# All files ending with ".sv" or ".v" will be listed as verilog source
+# All files ending with ".sv" or ".v" will be listed as verilog sources.
 V_SRC_DIRS ?=
+
+# White-space separated list of SystemVerilog source files.
+# When possible, V_SRC_DIRS should be preferred, but this variable exists to
+# include only certain files from a given folder, and exclude others.
+V_SRC_FILES ?=
+
+# White-space separated list of paths where "external" verilog source files are.
+# All files ending with ".sv" or ".v" will be listed as verilog sources.
+# By being external, no linter or formatter will be applied to them, and all
+# warning from the compiler will be disabled.
+V_SRC_DIRS_EXTERNAL ?=
+
+# White-space separated list of "external" SystemVerilog source files.
+# When possible, V_SRC_DIRS_EXTERNAL should be preferred, but this variable
+# exists to include only certain files from a given folder, and exclude others.
+V_SRC_FILES_EXTERNAL ?=
 
 # White-space separated list of paths where non-system header files are.
 # All files ending with ".svh" will be listed as header files.

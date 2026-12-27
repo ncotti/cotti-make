@@ -120,6 +120,12 @@ Variable "V_SRC_DIRS" must hold valid directories.
 Invalid directories:
 endef
 
+define MSG_WRONG_V_SRC_FILES
+$(M_RED)[ERROR #026]$(M_NC)
+Variable "V_SRC_FILES" and "V_SRC_FILES_EXTERNAL" must hold valid files.
+Invalid files:
+endef
+
 define MSG_WRONG_V_INC_DIRS
 $(M_RED)[ERROR #021]$(M_NC)
 Variable "V_INC_DIRS" must hold valid directories.
