@@ -50,6 +50,12 @@ vprint_tb:
 	done
 	@printf "\n"
 
+	@printf "$(BOLD_MAGENTA)Formal verification tests:$(NC)\n"
+	@for tb in $(V_FORMAL_TESTS); do \
+		printf "$${tb}\n"; \
+	done
+	@printf "\n"
+
 .PHONY: vprint_header ## Print Verilog header files
 vprint_header:
 	@printf "$(BOLD_MAGENTA)SystemVerilog header files:$(NC)\n"
