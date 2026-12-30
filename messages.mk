@@ -120,6 +120,12 @@ Variable "V_SRC_DIRS" must hold valid directories.
 Invalid directories:
 endef
 
+define MSG_WRONG_V_SRC_FILES
+$(M_RED)[ERROR #026]$(M_NC)
+Variable "V_SRC_FILES" and "V_SRC_FILES_EXTERNAL" must hold valid files.
+Invalid files:
+endef
+
 define MSG_WRONG_V_INC_DIRS
 $(M_RED)[ERROR #021]$(M_NC)
 Variable "V_INC_DIRS" must hold valid directories.
@@ -146,6 +152,12 @@ endef
 define MSG_WRONG_V_TB_TOP
 $(M_RED)[ERROR #025]$(M_NC)
 The variable "V_TB_TOP", holding the top testbench, was defined, but
+no such testbench was found:
+endef
+
+define MSG_WRONG_V_FORMAL_TOP
+$(M_RED)[ERROR #026]$(M_NC)
+The variable "V_FORMAL_TOP", holding the top testbench, was defined, but
 no such testbench was found:
 endef
 
@@ -254,4 +266,8 @@ endef
 
 define MSG_V_TB
 $(MAGENTA)[TB]     $(NC)
+endef
+
+define MSG_V_FORMAL
+$(MAGENTA)[FORMAL] $(NC)
 endef
